@@ -4,29 +4,19 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Vaishu's Birthday Countdown</title>
-
-  <!-- Google Fonts: Oswald (Light 300) and Caveat (Regular 400) -->
+  <title>Counting down the days</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400&family=Oswald:wght@300&display=swap"
     rel="stylesheet">
 
   <style>
-    /* ========================================================
-       LOCATION TO ADJUST BACKGROUND IMAGE (BRIGHTNESS, OPACITY, BLUR):
-       Change these values to make the background look exactly how you want:
-       - --bg-brightness: 0.20 (0.0 = total black, 1.0 = normal brightness)
-       - --bg-opacity: 0.35    (0.0 = invisible, 1.0 = fully opaque)
-       - --bg-blur: 5px        (0px = sharp/no blur, 4px = light blur, 10px = heavy blur)
-       ======================================================== */
     :root {
       --bg-brightness: 1.70;
-      /* <-- ADJUST BRIGHTNESS HERE (e.g. 0.10 to 0.50) */
+
       --bg-opacity: 0.60;
-      /* <-- ADJUST OPACITY HERE (e.g. 0.20 to 0.70) */
+
       --bg-blur: 10px;
-      /* <-- ADJUST BLUR HERE (e.g. 0px, 3px, 5px, 8px) */
     }
 
     * {
@@ -232,7 +222,6 @@
   </div>
 
   <script>
-    // Target: Vaishu's Birthday - December 28, 2026 00:00:00
     const targetDate = new Date(2026, 11, 28, 0, 0, 0).getTime();
 
     const daysEl = document.getElementById('days');
@@ -266,16 +255,12 @@
       secondsEl.textContent = padZero(seconds);
     }
 
-    // Audio Autoplay & Loop handling
     audio.loop = true;
-
-    // Ensure audio restarts continuously if it completes
     audio.addEventListener('ended', function () {
       audio.currentTime = 0;
       audio.play().catch(function () { });
     });
 
-    // When audio successfully starts playing, detach trigger listeners
     audio.addEventListener('play', function () {
       cleanupAllTriggers();
     });
@@ -287,12 +272,9 @@
         playPromise.then(function () {
           cleanupAllTriggers();
         }).catch(function () {
-          // Handled silently by interaction triggers
         });
       }
     }
-
-    // Comprehensive triggers: covers mouse movement, cursor entry, scrolling, focus, touches, and clicks
     const triggerEvents = [
       'pointerdown', 'touchstart', 'click', 'keydown',
       'mousemove', 'pointermove', 'mouseover', 'wheel', 'scroll', 'focus'
