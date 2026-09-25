@@ -50,9 +50,20 @@
       position: relative;
     }
 
+    #scene {
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+
     /* Fullscreen Background Image with light blur */
     #bgImage {
-      position: fixed;
+      position: absolute;
       top: -5%;
       left: -5%;
       width: 110%;
@@ -75,11 +86,12 @@
       flex-direction: row;
       justify-content: center;
       align-items: baseline;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       column-gap: clamp(1rem, 2.5vw, 2.8rem);
       row-gap: 2rem;
       padding: 1.5rem;
       text-align: center;
+      white-space: nowrap;
     }
 
     .time-unit {
@@ -126,39 +138,117 @@
       color: #ffffff;
       text-align: center;
     }
+
+    #soundHint {
+      position: absolute;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: 'Caveat', cursive;
+      font-size: clamp(1.05rem, 2.2vw, 1.4rem);
+      color: rgba(255, 255, 255, 0.7);
+      letter-spacing: 0.05em;
+      pointer-events: none;
+      z-index: 10;
+      opacity: 0;
+      transition: opacity 0.8s ease;
+      white-space: nowrap;
+    }
+
+    /* ========================================================
+       MOBILE PORTRAIT ROTATION:
+       Rotate scene 90deg into horizontal landscape automatically
+       when opened on vertical mobile screens. Desktop is untouched!
+       ======================================================== */
+    @media screen and (orientation: portrait) {
+      html, body {
+        width: 100vw;
+        height: 100vh;
+        height: 100dvh;
+        overflow: hidden;
+        position: fixed;
+      }
+
+      #scene {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        width: 100dvh;
+        height: 100vw;
+        transform: translate(-50%, -50%) rotate(90deg);
+        transform-origin: center center;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        overflow: hidden;
+      }
+
+      #countdown {
+        flex-wrap: nowrap;
+        column-gap: clamp(0.5rem, 1.8vh, 1.8rem);
+        padding: 0.5rem;
+      }
+
+      .number-days {
+        font-size: clamp(2.8rem, 9vh, 5.5rem);
+      }
+
+      .number {
+        font-size: clamp(1.6rem, 5vh, 3.2rem);
+      }
+
+      .label-days {
+        font-size: clamp(1rem, 3.2vh, 1.9rem);
+        margin-left: 0.35rem;
+      }
+
+      .label {
+        font-size: clamp(0.75rem, 2.2vh, 1.4rem);
+        margin-left: 0.25rem;
+      }
+
+      #soundHint {
+        bottom: 16px;
+      }
+    }
   </style>
 </head>
 
 <body>
 
-  <!-- Fullscreen Low-Brightness Background Image -->
-  <div id="bgImage"></div>
+  <div id="scene">
+    <!-- Fullscreen Low-Brightness Background Image -->
+    <div id="bgImage"></div>
 
-  <!-- Background Music Audio element with looping -->
-  <audio id="bgMusic" loop preload="auto">
-    <source
-      src="Priya%20Phool%20(ft.%20@SujanChapagain%20)%20-%20Unko%20Sweater%20OST%20-%20Kobid%20Bazra%20-%20(320%20Kbps).mp3"
-      type="audio/mpeg">
-    <source src="Priya Phool (ft. @SujanChapagain ) - Unko Sweater OST - Kobid Bazra - (320 Kbps).mp3"
-      type="audio/mpeg">
-  </audio>
+    <!-- Background Music Audio element with autoplay and looping -->
+    <audio id="bgMusic" autoplay loop playsinline preload="auto">
+      <source
+        src="Priya%20Phool%20(ft.%20@SujanChapagain%20)%20-%20Unko%20Sweater%20OST%20-%20Kobid%20Bazra%20-%20(320%20Kbps).mp3"
+        type="audio/mpeg">
+      <source src="Priya Phool (ft. @SujanChapagain ) - Unko Sweater OST - Kobid Bazra - (320 Kbps).mp3"
+        type="audio/mpeg">
+    </audio>
 
-  <div id="countdown">
-    <div class="time-unit days-unit">
-      <span class="number number-days" id="days">00</span>
-      <span class="label label-days">Days</span>
-    </div>
-    <div class="time-unit">
-      <span class="number" id="hours">00</span>
-      <span class="label">Hours</span>
-    </div>
-    <div class="time-unit">
-      <span class="number" id="minutes">00</span>
-      <span class="label">Minutes</span>
-    </div>
-    <div class="time-unit">
-      <span class="number" id="seconds">00</span>
-      <span class="label">Seconds</span>
+    <!-- Fallback hint that only shows if the browser strictly blocks autoplay -->
+    <div id="soundHint">♫ Tap anywhere for music</div>
+
+    <div id="countdown">
+      <div class="time-unit days-unit">
+        <span class="number number-days" id="days">00</span>
+        <span class="label label-days">Days</span>
+      </div>
+      <div class="time-unit">
+        <span class="number" id="hours">00</span>
+        <span class="label">Hours</span>
+      </div>
+      <div class="time-unit">
+        <span class="number" id="minutes">00</span>
+        <span class="label">Minutes</span>
+      </div>
+      <div class="time-unit">
+        <span class="number" id="seconds">00</span>
+        <span class="label">Seconds</span>
+      </div>
     </div>
   </div>
 
@@ -197,50 +287,75 @@
       secondsEl.textContent = padZero(seconds);
     }
 
+    const soundHint = document.getElementById('soundHint');
+
     // Audio Autoplay & Loop handling
     audio.loop = true;
 
-    // Ensure audio restarts if it completes
+    // Ensure audio restarts continuously if it completes
     audio.addEventListener('ended', function () {
       audio.currentTime = 0;
       audio.play().catch(function () { });
     });
 
-    function startAudio() {
+    // When audio successfully starts playing, smoothly hide the hint and detach event listeners
+    audio.addEventListener('play', function () {
+      if (soundHint) {
+        soundHint.style.opacity = '0';
+        setTimeout(function () {
+          soundHint.style.display = 'none';
+        }, 800);
+      }
+      cleanupAllTriggers();
+    });
+
+    function tryPlayAudio() {
+      if (!audio.paused) return;
       const playPromise = audio.play();
       if (playPromise !== undefined) {
         playPromise.then(function () {
-          // Playing successfully
+          // Playing successfully!
         }).catch(function () {
-          // Autoplay restricted by browser policy; wait for first user gesture anywhere
-          function unlockAudio() {
-            audio.play().then(function () {
-              cleanupGestureListeners();
-            }).catch(function () { });
+          // If browser policy strictly holds back audio until user interaction, show gentle hint
+          if (soundHint) {
+            soundHint.style.opacity = '1';
           }
-
-          function cleanupGestureListeners() {
-            ['pointerdown', 'touchstart', 'click', 'keydown'].forEach(function (evt) {
-              window.removeEventListener(evt, unlockAudio);
-            });
-          }
-
-          ['pointerdown', 'touchstart', 'click', 'keydown'].forEach(function (evt) {
-            window.addEventListener(evt, unlockAudio, { once: true });
-          });
         });
       }
     }
 
-    // Try playing immediately
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', startAudio);
-    } else {
-      startAudio();
-    }
-    window.addEventListener('load', startAudio);
+    // Comprehensive triggers: covers mouse movement, cursor entry, scrolling, focus, touches, and clicks
+    const triggerEvents = [
+      'pointerdown', 'touchstart', 'click', 'keydown',
+      'mousemove', 'pointermove', 'mouseover', 'wheel', 'scroll', 'focus'
+    ];
 
-    // Clicking anywhere starts playback if paused
+    function handleInteraction() {
+      tryPlayAudio();
+    }
+
+    function cleanupAllTriggers() {
+      triggerEvents.forEach(function (evt) {
+        window.removeEventListener(evt, handleInteraction);
+        document.removeEventListener(evt, handleInteraction);
+      });
+    }
+
+    // Attach listeners so the instant the mouse moves, screen is touched, or page gets focus, audio starts
+    triggerEvents.forEach(function (evt) {
+      window.addEventListener(evt, handleInteraction, { passive: true });
+      document.addEventListener(evt, handleInteraction, { passive: true });
+    });
+
+    // Attempt playback immediately across multiple browser loading phases
+    tryPlayAudio();
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', tryPlayAudio);
+    }
+    window.addEventListener('load', tryPlayAudio);
+    window.addEventListener('pageshow', tryPlayAudio);
+
+    // Clicking anywhere also plays if paused
     document.addEventListener('click', function () {
       if (audio.paused) {
         audio.play().catch(function () { });
