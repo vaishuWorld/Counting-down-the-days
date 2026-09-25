@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vaishu's Birthday Countdown</title>
+
+  <!-- Google Fonts: Oswald (Light 300) and Caveat (Regular 400) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400&family=Oswald:wght@300&display=swap"
+    rel="stylesheet">
+
+  <style>
+    /* ========================================================
+       LOCATION TO ADJUST BACKGROUND IMAGE (BRIGHTNESS, OPACITY, BLUR):
+       Change these values to make the background look exactly how you want:
+       - --bg-brightness: 0.20 (0.0 = total black, 1.0 = normal brightness)
+       - --bg-opacity: 0.35    (0.0 = invisible, 1.0 = fully opaque)
+       - --bg-blur: 5px        (0px = sharp/no blur, 4px = light blur, 10px = heavy blur)
+       ======================================================== */
+    :root {
+      --bg-brightness: 0.10;
+      /* <-- ADJUST BRIGHTNESS HERE (e.g. 0.10 to 0.50) */
+      --bg-opacity: 0.60;
+      /* <-- ADJUST OPACITY HERE (e.g. 0.20 to 0.70) */
+      --bg-blur: 8px;
+      /* <-- ADJUST BLUR HERE (e.g. 0px, 3px, 5px, 8px) */
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #000000;
+      color: #ffffff;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow-x: hidden;
+      user-select: none;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      position: relative;
+    }
+
+    /* Fullscreen Background Image with light blur */
+    #bgImage {
+      position: fixed;
+      top: -5%;
+      left: -5%;
+      width: 110%;
+      height: 110%;
+      background-image: url('background.jpg');
+      background-size: cover;
+      background-position: center center;
+      background-repeat: no-repeat;
+      filter: brightness(var(--bg-brightness)) blur(var(--bg-blur));
+      opacity: var(--bg-opacity);
+      transform: scale(1.02);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    #countdown {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: row;
+      justify-content: center;
+      align-items: baseline;
+      flex-wrap: wrap;
+      column-gap: clamp(1rem, 2.5vw, 2.8rem);
+      row-gap: 2rem;
+      padding: 1.5rem;
+      text-align: center;
+    }
+
+    .time-unit {
+      display: inline-flex;
+      align-items: baseline;
+      white-space: nowrap;
+    }
+
+    .days-unit {
+      margin-right: clamp(0.4rem, 1.2vw, 1.2rem);
+    }
+
+    .number {
+      font-family: 'Oswald', sans-serif;
+      font-weight: 300;
+      font-size: clamp(2.4rem, 5.2vw, 4.8rem);
+      line-height: 1;
+      color: #ffffff;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.01em;
+    }
+
+    .number-days {
+      font-size: clamp(4.4rem, 9.6vw, 8.8rem);
+    }
+
+    .label {
+      font-family: 'Caveat', cursive;
+      font-weight: 400;
+      font-size: clamp(1.15rem, 2.2vw, 2.1rem);
+      line-height: 1;
+      color: #ffffff;
+      margin-left: clamp(0.3rem, 0.6vw, 0.65rem);
+    }
+
+    .label-days {
+      font-size: clamp(1.5rem, 3.2vw, 3rem);
+      margin-left: clamp(0.4rem, 0.8vw, 0.85rem);
+    }
+
+    .finished {
+      font-family: 'Caveat', cursive;
+      font-size: clamp(3rem, 8vw, 6.5rem);
+      color: #ffffff;
+      text-align: center;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Fullscreen Low-Brightness Background Image -->
+  <div id="bgImage"></div>
+
+  <!-- Background Music Audio element with looping -->
+  <audio id="bgMusic" loop preload="auto">
+    <source
+      src="Priya%20Phool%20(ft.%20@SujanChapagain%20)%20-%20Unko%20Sweater%20OST%20-%20Kobid%20Bazra%20-%20(320%20Kbps).mp3"
+      type="audio/mpeg">
+    <source src="Priya Phool (ft. @SujanChapagain ) - Unko Sweater OST - Kobid Bazra - (320 Kbps).mp3"
+      type="audio/mpeg">
+  </audio>
+
+  <div id="countdown">
+    <div class="time-unit days-unit">
+      <span class="number number-days" id="days">00</span>
+      <span class="label label-days">Days</span>
+    </div>
+    <div class="time-unit">
+      <span class="number" id="hours">00</span>
+      <span class="label">Hours</span>
+    </div>
+    <div class="time-unit">
+      <span class="number" id="minutes">00</span>
+      <span class="label">Minutes</span>
+    </div>
+    <div class="time-unit">
+      <span class="number" id="seconds">00</span>
+      <span class="label">Seconds</span>
+    </div>
+  </div>
+
+  <script>
+    // Target: Vaishu's Birthday - December 28, 2026 00:00:00
+    const targetDate = new Date(2026, 11, 28, 0, 0, 0).getTime();
+
+    const daysEl = document.getElementById('days');
+    const hoursEl = document.getElementById('hours');
+    const minutesEl = document.getElementById('minutes');
+    const secondsEl = document.getElementById('seconds');
+    const countdownEl = document.getElementById('countdown');
+    const audio = document.getElementById('bgMusic');
+
+    function padZero(num) {
+      return String(num).padStart(2, '0');
+    }
+
+    function updateCountdown() {
+      const now = new Date().getTime();
+      const distance = targetDate - now;
+
+      if (distance <= 0) {
+        countdownEl.innerHTML = '<div class="finished">Happy Birthday Vaishu!</div>';
+        return;
+      }
+
+      const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+      const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+      daysEl.textContent = padZero(days);
+      hoursEl.textContent = padZero(hours);
+      minutesEl.textContent = padZero(minutes);
+      secondsEl.textContent = padZero(seconds);
+    }
+
+    // Audio Autoplay & Loop handling
+    audio.loop = true;
+
+    // Ensure audio restarts if it completes
+    audio.addEventListener('ended', function () {
+      audio.currentTime = 0;
+      audio.play().catch(function () { });
+    });
+
+    function startAudio() {
+      const playPromise = audio.play();
+      if (playPromise !== undefined) {
+        playPromise.then(function () {
+          // Playing successfully
+        }).catch(function () {
+          // Autoplay restricted by browser policy; wait for first user gesture anywhere
+          function unlockAudio() {
+            audio.play().then(function () {
+              cleanupGestureListeners();
+            }).catch(function () { });
+          }
+
+          function cleanupGestureListeners() {
+            ['pointerdown', 'touchstart', 'click', 'keydown'].forEach(function (evt) {
+              window.removeEventListener(evt, unlockAudio);
+            });
+          }
+
+          ['pointerdown', 'touchstart', 'click', 'keydown'].forEach(function (evt) {
+            window.addEventListener(evt, unlockAudio, { once: true });
+          });
+        });
+      }
+    }
+
+    // Try playing immediately
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', startAudio);
+    } else {
+      startAudio();
+    }
+    window.addEventListener('load', startAudio);
+
+    // Clicking anywhere starts playback if paused
+    document.addEventListener('click', function () {
+      if (audio.paused) {
+        audio.play().catch(function () { });
+      }
+    });
+
+    // Start countdown
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+  </script>
+</body>
+
+</html>
