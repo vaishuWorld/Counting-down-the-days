@@ -21,11 +21,11 @@
        - --bg-blur: 5px        (0px = sharp/no blur, 4px = light blur, 10px = heavy blur)
        ======================================================== */
     :root {
-      --bg-brightness: 0.10;
+      --bg-brightness: 1.70;
       /* <-- ADJUST BRIGHTNESS HERE (e.g. 0.10 to 0.50) */
       --bg-opacity: 0.60;
       /* <-- ADJUST OPACITY HERE (e.g. 0.20 to 0.70) */
-      --bg-blur: 8px;
+      --bg-blur: 10px;
       /* <-- ADJUST BLUR HERE (e.g. 0px, 3px, 5px, 8px) */
     }
 
@@ -139,29 +139,15 @@
       text-align: center;
     }
 
-    #soundHint {
-      position: absolute;
-      bottom: 28px;
-      left: 50%;
-      transform: translateX(-50%);
-      font-family: 'Caveat', cursive;
-      font-size: clamp(1.05rem, 2.2vw, 1.4rem);
-      color: rgba(255, 255, 255, 0.7);
-      letter-spacing: 0.05em;
-      pointer-events: none;
-      z-index: 10;
-      opacity: 0;
-      transition: opacity 0.8s ease;
-      white-space: nowrap;
-    }
-
     /* ========================================================
        MOBILE PORTRAIT ROTATION:
        Rotate scene 90deg into horizontal landscape automatically
        when opened on vertical mobile screens. Desktop is untouched!
        ======================================================== */
     @media screen and (orientation: portrait) {
-      html, body {
+
+      html,
+      body {
         width: 100vw;
         height: 100vh;
         height: 100dvh;
@@ -206,10 +192,6 @@
         font-size: clamp(0.75rem, 2.2vh, 1.4rem);
         margin-left: 0.25rem;
       }
-
-      #soundHint {
-        bottom: 16px;
-      }
     }
   </style>
 </head>
@@ -228,9 +210,6 @@
       <source src="Priya Phool (ft. @SujanChapagain ) - Unko Sweater OST - Kobid Bazra - (320 Kbps).mp3"
         type="audio/mpeg">
     </audio>
-
-    <!-- Fallback hint that only shows if the browser strictly blocks autoplay -->
-    <div id="soundHint">♫ Tap anywhere for music</div>
 
     <div id="countdown">
       <div class="time-unit days-unit">
@@ -287,8 +266,6 @@
       secondsEl.textContent = padZero(seconds);
     }
 
-    const soundHint = document.getElementById('soundHint');
-
     // Audio Autoplay & Loop handling
     audio.loop = true;
 
@@ -298,14 +275,8 @@
       audio.play().catch(function () { });
     });
 
-    // When audio successfully starts playing, smoothly hide the hint and detach event listeners
+    // When audio successfully starts playing, detach trigger listeners
     audio.addEventListener('play', function () {
-      if (soundHint) {
-        soundHint.style.opacity = '0';
-        setTimeout(function () {
-          soundHint.style.display = 'none';
-        }, 800);
-      }
       cleanupAllTriggers();
     });
 
@@ -314,12 +285,9 @@
       const playPromise = audio.play();
       if (playPromise !== undefined) {
         playPromise.then(function () {
-          // Playing successfully!
+          cleanupAllTriggers();
         }).catch(function () {
-          // If browser policy strictly holds back audio until user interaction, show gentle hint
-          if (soundHint) {
-            soundHint.style.opacity = '1';
-          }
+          // Handled silently by interaction triggers
         });
       }
     }
