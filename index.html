@@ -129,6 +129,53 @@
       text-align: center;
     }
 
+    #heartLayer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 2;
+    }
+
+    .heart-drop {
+      position: absolute;
+      top: -3rem;
+      left: var(--x, 50%);
+      font-size: var(--size, 1.5rem);
+      opacity: 0;
+      will-change: transform, opacity;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .heart-drop {
+        animation: fallHeart var(--dur, 5s) linear var(--delay, 0s) infinite;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .heart-drop {
+        top: var(--rest-y, 20%);
+        opacity: 0.8;
+      }
+    }
+
+    @keyframes fallHeart {
+      0% {
+        transform: translate3d(0, 0, 0) rotate(0deg);
+        opacity: 0;
+      }
+      10% {
+        opacity: 0.95;
+      }
+      85% {
+        opacity: 0.9;
+      }
+      100% {
+        transform: translate3d(var(--drift, 16px), 105vmax, 0) rotate(var(--rot, 90deg));
+        opacity: 0;
+      }
+    }
+
     /* ========================================================
        MOBILE PORTRAIT ROTATION:
        Rotate scene 90deg into horizontal landscape automatically
@@ -191,6 +238,7 @@
   <div id="scene">
     <!-- Fullscreen Low-Brightness Background Image -->
     <div id="bgImage"></div>
+    <div id="heartLayer" aria-hidden="true"></div>
 
     <!-- Background Music Audio element with autoplay and looping -->
     <audio id="bgMusic" autoplay loop playsinline preload="auto">
@@ -229,10 +277,40 @@
     const minutesEl = document.getElementById('minutes');
     const secondsEl = document.getElementById('seconds');
     const countdownEl = document.getElementById('countdown');
+    const heartLayer = document.getElementById('heartLayer');
     const audio = document.getElementById('bgMusic');
+    let celebrationStarted = false;
+    let countdownTimer = null;
 
     function padZero(num) {
       return String(num).padStart(2, '0');
+    }
+
+    function startHeartRain() {
+      const count = 32;
+      heartLayer.innerHTML = '';
+      for (let i = 0; i < count; i++) {
+        const drop = document.createElement('span');
+        drop.className = 'heart-drop';
+        drop.textContent = '❤️';
+        const bucketStart = (i / count) * 94;
+        const left = bucketStart + Math.random() * (94 / count);
+        const size = 1.0 + Math.random() * 1.1;
+        const dur = 4.0 + Math.random() * 3.5;
+        const delay = -(Math.random() * dur);
+        const drift = (Math.random() - 0.5) * 44;
+        const rot = (Math.random() - 0.5) * 160;
+        const restY = 8 + Math.random() * 78;
+
+        drop.style.setProperty('--x', left.toFixed(2) + '%');
+        drop.style.setProperty('--size', size.toFixed(2) + 'rem');
+        drop.style.setProperty('--dur', dur.toFixed(2) + 's');
+        drop.style.setProperty('--delay', delay.toFixed(2) + 's');
+        drop.style.setProperty('--drift', drift.toFixed(1) + 'px');
+        drop.style.setProperty('--rot', rot.toFixed(1) + 'deg');
+        drop.style.setProperty('--rest-y', restY.toFixed(1) + '%');
+        heartLayer.appendChild(drop);
+      }
     }
 
     function updateCountdown() {
@@ -240,7 +318,12 @@
       const distance = targetDate - now;
 
       if (distance <= 0) {
-        countdownEl.innerHTML = '<div class="finished">Happy Birthday Vaishu!</div>';
+        if (!celebrationStarted) {
+          celebrationStarted = true;
+          countdownEl.innerHTML = '<div class="finished">Happy Birthday Vaishnavi</div>';
+          startHeartRain();
+          if (countdownTimer) clearInterval(countdownTimer);
+        }
         return;
       }
 
@@ -314,7 +397,9 @@
 
     // Start countdown
     updateCountdown();
-    setInterval(updateCountdown, 1000);
+    if (!celebrationStarted) {
+      countdownTimer = setInterval(updateCountdown, 1000);
+    }
   </script>
 </body>
 
